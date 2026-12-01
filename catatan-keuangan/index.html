@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catatan Keuangan</title>
+  <meta name="theme-color" content="#111111" />
+  <meta name="description" content="Catatan pemasukan dan pengeluaran, dengan grafik harian, mingguan, dan bulanan." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("finance-theme");
+        var dark = t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+          </div>
+          <div>
+            <h1 class="title" id="title" aria-label="Catatan Keuangan"></h1>
+            <p class="subtitle">Pemasukan, pengeluaran, cash, dan cashless.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="pill-btn" id="theme-btn" aria-label="Mode gelap">
+            <span id="theme-icon"></span>
+            <span class="hide-sm" id="theme-label">Gelap</span>
+          </button>
+          <div class="relative">
+            <button type="button" class="pill-btn" id="export-btn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Ekspor
+            </button>
+            <div class="menu" id="export-menu" hidden>
+              <button type="button" id="export-xls">Excel (.xls)</button>
+              <button type="button" id="export-csv">CSV</button>
+            </div>
+          </div>
+          <button type="button" class="pill-btn primary" id="add-btn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Tambah data
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="grid-stats">
+        <article class="card stat">
+          <div class="stat-head"><span>Pemasukan</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg></div>
+          <p class="stat-value" id="s-income">Rp 0</p>
+        </article>
+        <article class="card stat">
+          <div class="stat-head"><span>Pengeluaran</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></div>
+          <p class="stat-value" id="s-expense">Rp 0</p>
+        </article>
+        <article class="card stat">
+          <div class="stat-head"><span>Saldo</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></div>
+          <p class="stat-value" id="s-balance">Rp 0</p>
+        </article>
+        <article class="card stat">
+          <div class="stat-head"><span>Catatan</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+          <p class="stat-value" id="s-notes">0</p>
+        </article>
+      </section>
+
+      <section class="grid-two">
+        <article class="card pad-5">
+          <h2 class="eyebrow">Cash / Cashless</h2>
+          <div class="bars">
+            <div>
+              <div class="bar-head">
+                <span class="bar-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>Cash</span>
+                <span class="tnum" id="s-cash">Rp 0</span>
+              </div>
+              <div class="track"><div class="fill" id="bar-cash" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="bar-head">
+                <span class="bar-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>Cashless</span>
+                <span class="tnum" id="s-cashless">Rp 0</span>
+              </div>
+              <div class="track"><div class="fill" id="bar-cashless" style="width:100%"></div></div>
+            </div>
+          </div>
+        </article>
+        <article class="card pad-5">
+          <h2 class="eyebrow">Filter periode</h2>
+          <div class="chips" id="period-chips">
+            <button type="button" class="chip active" data-period="all">Semua</button>
+            <button type="button" class="chip" data-period="today">Hari ini</button>
+            <button type="button" class="chip" data-period="week">Minggu ini</button>
+            <button type="button" class="chip" data-period="month">Bulan ini</button>
+          </div>
+          <p class="note">Filter ini mengubah ringkasan dan grafik.</p>
+        </article>
+      </section>
+
+      <section class="card chart-card">
+        <div class="chart-head">
+          <h2 class="h-lg">Grafik pemakaian uang</h2>
+          <div class="segmented" id="span-seg">
+            <button type="button" class="active" data-span="daily">Harian</button>
+            <button type="button" data-span="weekly">Mingguan</button>
+            <button type="button" data-span="monthly">Bulanan</button>
+          </div>
+        </div>
+        <div class="chart" id="chart"></div>
+      </section>
+
+      <section class="card list-card">
+        <div class="list-head">
+          <h2 class="h-lg">Daftar transaksi</h2>
+          <div class="list-filters">
+            <label class="search">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+              <input id="search" placeholder="Cari catatan" />
+            </label>
+            <select id="type-filter" class="select-pill">
+              <option value="all">Semua tipe</option>
+              <option value="pemasukan">Pemasukan</option>
+              <option value="pengeluaran">Pengeluaran</option>
+            </select>
+          </div>
+        </div>
+        <div id="list"></div>
+      </section>
+    </div>
+
+    <div class="overlay" id="overlay" hidden>
+      <form class="sheet" id="form" novalidate>
+        <div class="sheet-head">
+          <h2 class="h-lg" id="sheet-title">Tambah transaksi</h2>
+          <button type="button" class="round-btn" id="close-btn" aria-label="Tutup">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="two-col" id="type-btns">
+          <button type="button" class="opt" data-type="pemasukan">Pemasukan</button>
+          <button type="button" class="opt" data-type="pengeluaran">Pengeluaran</button>
+        </div>
+        <label class="field">Jumlah (Rp)
+          <input class="input" id="f-amount" type="number" inputmode="numeric" min="1" required />
+        </label>
+        <label class="field">Kategori
+          <select class="input" id="f-category" required></select>
+        </label>
+        <div class="cat-add">
+          <input class="input" id="f-newcat" placeholder="Kategori baru" />
+          <button type="button" class="opt small" id="add-cat">Tambah</button>
+        </div>
+        <label class="field">Tanggal
+          <input class="input" id="f-date" type="date" required />
+        </label>
+        <div class="two-col gap-top" id="method-btns">
+          <button type="button" class="opt" data-method="cash">Cash</button>
+          <button type="button" class="opt" data-method="cashless">Cashless</button>
+        </div>
+        <label class="field">Catatan
+          <textarea class="input area" id="f-note" rows="2"></textarea>
+        </label>
+        <button type="submit" class="save-btn">Simpan</button>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
